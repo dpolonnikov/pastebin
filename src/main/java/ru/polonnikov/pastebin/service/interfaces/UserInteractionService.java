@@ -10,5 +10,5 @@ public interface UserInteractionService {
     UserSavedDTO saveUserToDb(UserAddDTO userAddDTO);
     UserGetDTO getUserFromDbById(Long id);
     User saveLinkToUser(Long id, Link link);
-    User getUserByLink(Link link);
+    User getUserByLink(String link);
 }

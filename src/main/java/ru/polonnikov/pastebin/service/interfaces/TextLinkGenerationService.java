@@ -2,6 +2,8 @@ package ru.polonnikov.pastebin.service.interfaces;
 
 import ru.polonnikov.pastebin.model.Link;
 
+import java.time.LocalDateTime;
+
 public interface TextLinkGenerationService {
-   Link generateLink(String name);
+   Link generateLink(Long id, LocalDateTime requestTime);
 }

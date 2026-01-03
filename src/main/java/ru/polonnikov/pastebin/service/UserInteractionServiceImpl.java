@@ -52,8 +52,9 @@ public class UserInteractionServiceImpl implements UserInteractionService {
     }
 
     @Override
-    public User getUserByLink(Link link) {
-        return userRepository.findByLinkListContaining(link);
+    public User getUserByLink(String link) {
+        return userRepository.findByLinkUrl(link)
+                .orElseThrow(()->new UserNotFoundException("User not found by link " + link));
     }
 
 

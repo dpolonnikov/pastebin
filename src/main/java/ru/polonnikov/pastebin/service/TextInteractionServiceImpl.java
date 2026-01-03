@@ -12,6 +12,8 @@ import ru.polonnikov.pastebin.model.User;
 import ru.polonnikov.pastebin.service.interfaces.*;
 
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Service
 @Slf4j
@@ -25,13 +27,15 @@ public class TextInteractionServiceImpl implements TextInteractionService {
 
     @Override
     public TextUploadDTO uploadText(Long id, TextUploadDTO text) {
-        Link generateLink = linkGenerationService.generateLink(text.text());
+        LocalDateTime requestTime = LocalDateTime.now();
+        Link generateLink = linkGenerationService.generateLink(id, requestTime);
         s3Service.uploadTextToBucket(text, generateLink);
 
         User user = userInteractionService.saveLinkToUser(id, generateLink);
+        Link link = linkService.addUser(user, generateLink);
 
         User savedUser = userInteractionService.saveUser(user);
-        Link savedLink = linkService.saveLink(generateLink);
+        Link savedLink = linkService.saveLink(link);
 
         log.info("Upload text: {} to link: {} from user: {} ", text, savedLink, savedUser);
 
@@ -43,8 +47,8 @@ public class TextInteractionServiceImpl implements TextInteractionService {
     public TextGetDTO getText(LinkDTO requestLink) throws IOException {
         Link link = linkMapper.toLinkEntity(requestLink);
         String getText = s3Service.getTextFromBucket(link);
-        User user = userInteractionService.getUserByLink(link);
-        TextGetDTO textGetDTO = new TextGetDTO(getText, user);
+        User user = userInteractionService.getUserByLink(link.getLink());
+        TextGetDTO textGetDTO = new TextGetDTO(getText);
         log.info("Getted text: {}", textGetDTO);
         return textGetDTO;
     }
